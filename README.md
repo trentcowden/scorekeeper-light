@@ -13,7 +13,7 @@ A dead-simple life counter for Magic: The Gathering, or a scorekeeper for any ga
 
 ## Building
 
-Needs JDK 17 and 21 and the Android SDK (API 36). This repo is a fork of light-sdk; the tool is the `:tool` module.
+Needs JDK 17 and the Android SDK (API 36). This repo is a fork of light-sdk; the tool is the `:tool` module.
 
 ```bash
 ./gradlew :tool:assembleDebug -DlightSdk.toolOnly=true      # build

@@ -51,23 +51,27 @@ fun BackTopBar(title: String, onBack: () -> Unit) {
     )
 }
 
-/** Full-screen Light keyboard editor; returns the entered text (or nothing on back). */
-class TextEditorScreen(
+/**
+ * Full-screen Light keyboard editor for a whole number in [range]. Returns the number, or
+ * nothing on back. Input that isn't a number in range is ignored, leaving the editor open.
+ */
+class NumberEditorScreen(
     sealedActivity: SealedLightActivity,
     private val title: String,
-    private val initialValue: String,
-) : SimpleLightScreen<String>(sealedActivity) {
+    private val initialValue: Int,
+    private val range: IntRange,
+) : SimpleLightScreen<Int>(sealedActivity) {
     @Composable
     override fun Content() {
         val keyboardOptionsFlow = rememberKeyboardOptions()
-        val textState = rememberTextFieldState(initialValue)
+        val textState = rememberTextFieldState(initialValue.toString())
         val themeColors by LightThemeController.colors.collectAsState()
         LightTheme(colors = themeColors) {
             LightTextInputEditor(
                 title = title,
                 state = textState,
                 keyboardOptionsFlow = keyboardOptionsFlow,
-                onSubmit = { goBack(it.toString()) },
+                onSubmit = { typed -> typed.toString().trim().toIntOrNull()?.takeIf { it in range }?.let(::goBack) },
                 onBack = { goBack(null) },
                 modifier = Modifier.background(LightThemeTokens.colors.background),
                 submitLabel = "DONE",

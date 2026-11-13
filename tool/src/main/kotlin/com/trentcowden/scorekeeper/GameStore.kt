@@ -22,8 +22,9 @@ import kotlinx.coroutines.launch
  */
 object GameStore {
     private val PLAYERS = intPreferencesKey("players")
-    private val STARTING_LIFE = intPreferencesKey("starting_life") // older name, kept so saved games load
-    private val LIVES = stringPreferencesKey("lives")
+    // Key names date from when this was life-only; changing them would drop saved games.
+    private val STARTING_VALUE = intPreferencesKey("starting_life")
+    private val SCORES = stringPreferencesKey("lives")
     private val ALL_ONE_WAY = booleanPreferencesKey("all_one_way")
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -52,15 +53,15 @@ object GameStore {
             _allOneWay.value = saved?.get(ALL_ONE_WAY) ?: false
             _game.compareAndSet(
                 null,
-                Game.restore(saved?.get(PLAYERS), saved?.get(STARTING_LIFE), saved?.get(LIVES)),
+                Game.restore(saved?.get(PLAYERS), saved?.get(STARTING_VALUE), saved?.get(SCORES)),
             )
             // Save after each change. StateFlow is conflated, so a burst of taps never queues up writes.
             _game.filterNotNull().collect { g ->
                 runCatching {
                     dataStore.edit {
                         it[PLAYERS] = g.players
-                        it[STARTING_LIFE] = g.startingValue
-                        it[LIVES] = Game.encodeLives(g.lives)
+                        it[STARTING_VALUE] = g.startingValue
+                        it[SCORES] = Game.encodeScores(g.scores)
                     }
                 }
             }

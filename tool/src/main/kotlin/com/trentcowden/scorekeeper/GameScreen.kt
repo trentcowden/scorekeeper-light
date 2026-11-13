@@ -2,33 +2,33 @@ package com.trentcowden.scorekeeper
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.composed
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.layout
@@ -45,9 +45,9 @@ import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.ui.LightText
-import com.thelightphone.sdk.ui.LocalHapticsEnabled
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.LightThemeTokens
+import com.thelightphone.sdk.ui.LocalHapticsEnabled
 import com.thelightphone.sdk.ui.gridUnitsAsDp
 import com.thelightphone.sdk.ui.lightClickable
 import kotlinx.coroutines.Job
@@ -57,7 +57,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** How long the "+3" next to a life total stays up after the last tap. */
+/** How long the "+3" next to a score stays up after the last tap. */
 private const val RECENT_CHANGE_MS = 2_500L
 
 class GameViewModel : LightViewModel<Unit>() {
@@ -108,7 +108,7 @@ class GameScreen(sealedActivity: SealedLightActivity) : LightScreen<Unit, GameVi
                 Board(g, recent, allOneWay, onAdjust = viewModel::adjust, haptic = { if (hapticsOn) vibrator.click() })
                 MenuButton(
                     modifier = Modifier.align(Alignment.Center),
-                    onClick = { navigateTo(screenFactory = { MenuScreen(it) }) },
+                    onClick = { navigateTo(screenFactory = { SettingsScreen(it) }) },
                 )
             }
         }
@@ -125,10 +125,12 @@ private fun Board(
     game: Game,
     recent: Map<Int, Int>,
     allOneWay: Boolean,
-    onAdjust: (Int, Int) -> Unit, haptic: () -> Unit) {
+    onAdjust: (Int, Int) -> Unit,
+    haptic: () -> Unit,
+) {
     @Composable
     fun Player(index: Int, quarterTurns: Int, modifier: Modifier) = PlayerPanel(
-        life = game.lives[index],
+        score = game.scores[index],
         recentChange = recent[index],
         // Facing one way, the top row's bottom edge is the middle of the phone, under the menu button.
         changeAbove = allOneWay && index < (if (game.players == 2) 1 else 2),
@@ -172,7 +174,7 @@ private fun Board(
 
 @Composable
 private fun PlayerPanel(
-    life: Int,
+    score: Int,
     recentChange: Int?,
     changeAbove: Boolean,
     onAdjust: (Int) -> Unit,
@@ -181,7 +183,7 @@ private fun PlayerPanel(
 ) {
     BoxWithConstraints(modifier) {
         // The left half subtracts, the right half adds: 1 per tap, 10 per hold.
-        Box(Modifier.fillMaxSize().lifeGestures(onAdjust, haptic))
+        Box(Modifier.fillMaxSize().scoreGestures(onAdjust, haptic))
         val markPadding = 1.5f.gridUnitsAsDp()
         LightText(
             text = "−",
@@ -199,9 +201,9 @@ private fun PlayerPanel(
         // Keep a strip free at the player's edge for the recent change, normally below the number,
         // since above it would point at the middle of the table, under the menu button.
         val changeRow = 3f.gridUnitsAsDp()
-        val numberSize = lifeTextSize(life.toString().length, maxWidth - 8f.gridUnitsAsDp(), maxHeight - changeRow * 2)
+        val numberSize = scoreTextSize(score.toString().length, maxWidth - 8f.gridUnitsAsDp(), maxHeight - changeRow * 2)
         Text(
-            text = life.toString(),
+            text = score.toString(),
             color = LightThemeTokens.colors.content,
             textAlign = TextAlign.Center,
             maxLines = 1,
@@ -241,7 +243,7 @@ private const val HOLD_STEP = 10
  * Tap: ±1. Hold: ±10 at once, then another ±10 every half second until released.
  * The sign depends on which half the finger went down on. Buzzes on every change.
  */
-private fun Modifier.lifeGestures(onAdjust: (Int) -> Unit, haptic: () -> Unit): Modifier = composed {
+private fun Modifier.scoreGestures(onAdjust: (Int) -> Unit, haptic: () -> Unit): Modifier = composed {
     // Every change recomposes with fresh lambdas; restarting the gesture then would end a hold.
     val adjust by rememberUpdatedState(onAdjust)
     val buzz by rememberUpdatedState(haptic)
@@ -272,7 +274,7 @@ private fun Modifier.lifeGestures(onAdjust: (Int) -> Unit, haptic: () -> Unit): 
 }
 
 /** As big as the panel allows, shrinking for long numbers so "-12" or "100" still fits. */
-private fun lifeTextSize(chars: Int, width: Dp, height: Dp): Dp {
+private fun scoreTextSize(chars: Int, width: Dp, height: Dp): Dp {
     // Tabular digits in the Light font are roughly 0.6 em wide.
     val byWidth = width / (maxOf(chars, 2) * 0.6f)
     return min(byWidth, height * 0.85f)

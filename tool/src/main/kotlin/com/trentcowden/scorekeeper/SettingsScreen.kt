@@ -20,8 +20,8 @@ import com.thelightphone.sdk.ui.lightClickable
 private const val EACH_PLAYER = "Each player"
 private const val ALL_ONE_WAY = "All one way"
 
-/** Settings for the next game, plus RESTART. Changing players or starting value starts a new game. */
-class MenuScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Unit>(sealedActivity) {
+/** Settings, plus RESTART. Changing players or starting value starts a new game. */
+class SettingsScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Unit>(sealedActivity) {
 
     @Composable
     override fun Content() {
@@ -60,9 +60,9 @@ class MenuScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Unit>(
     }
 
     private fun chooseStartingValue(game: Game) {
-        navigateTo(screenFactory = { TextEditorScreen(it, "Starting value", game.startingValue.toString()) }) { typed ->
-            typed.trim().toIntOrNull()?.takeIf { it in Game.STARTING_VALUE_RANGE }?.let(::setStartingValue)
-        }
+        navigateTo(screenFactory = {
+            NumberEditorScreen(it, "Starting value", game.startingValue, Game.STARTING_VALUE_RANGE)
+        }, resultCallback = ::setStartingValue)
     }
 
     private fun setStartingValue(value: Int) {
