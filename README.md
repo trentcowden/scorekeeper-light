@@ -1,6 +1,6 @@
 # Scorekeeper for Light Phone
 
-A simple life counter for Magic: The Gathering on the Light Phone III. Also works as a scorekeeper for any game that counts up from 0. Inspired by [Lotus](https://lifecounter.app).
+A simple life counter/scorekeeper for Magic or any game that keeps track of score or health. Inspired by [Lotus](https://lifecounter.app).
 
 ## Features
 
