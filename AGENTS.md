@@ -1,0 +1,38 @@
+# AGENTS.md
+
+## What this repo is
+
+Scorekeeper: a life counter for Magic: The Gathering (or any count-up scorekeeper) for the Light Phone III, modeled on [Lotus](https://lifecounter.app). The repo is a **fork of [lightphone/light-sdk](https://github.com/lightphone/light-sdk)** (git remote `upstream`); everything outside `tool/` is the inherited SDK. The tool is the `:tool` Gradle module, package `com.trentcowden.scorekeeper`. Work in `tool/` unless an SDK change is truly needed; if one is, keep it small and commit it separately with an `SDK:` prefix.
+
+## Commands
+
+Needs JDK 17 and the Android SDK (API 36). Always pass `-DlightSdk.toolOnly=true` so Gradle configures only the tool and the SDK modules it needs.
+
+```bash
+./gradlew :tool:assembleDebug -DlightSdk.toolOnly=true        # build
+./gradlew :tool:testDebugUnitTest -DlightSdk.toolOnly=true    # unit tests
+./gradlew :tool:lintDebug -DlightSdk.toolOnly=true            # lint
+adb install -r tool/build/outputs/apk/debug/tool-debug.apk    # sideload
+```
+
+CI (`.github/workflows/tool.yml`) runs test + lint + assembleDebug on JDK 17. light-sdk's own release workflows were removed because they fail in a fork.
+
+`tool/lighttool.toml` holds the tool's id, version, permissions (none) and `serverPackage`. For the LightOS emulator, switch `serverPackage` there and build with `-DlightSdk.allowAltServerPackage=true`.
+
+## Architecture
+
+All code is in `tool/src/main/kotlin/com/trentcowden/scorekeeper/`.
+
+- `Game.kt`: immutable game state (player count, starting value, scores) and the pure rules: adjust with clamping, restart, new settings, restoring a saved game. Covered by `GameTest`; keep logic here so it stays testable.
+- `GameStore.kt`: process-wide singleton holding the current `Game` and the "Facing" preference, saved to DataStore after every change.
+- `GameScreen.kt`: the board (initial screen). Lays out 2 to 4 panels, rotates each to face its seat, handles tap (±1) and hold (±10, repeating) gestures with haptics, and shows the recent change.
+- `SettingsScreen.kt`: Players, Starting value, Facing, and RESTART. Also `ChoiceScreen`.
+- `Common.kt`: shared scaffold, back top bar, and `NumberEditorScreen`.
+
+## Things to know
+
+- **Never rename the DataStore keys** `starting_life` and `lives`. They predate the rename to "score"/"starting value"; changing them drops everyone's saved game.
+- Changing players or starting value starts a new game. Facing is display-only and never resets the game.
+- The recent change ("+3") sits toward each player's own edge because the center of the board is under the menu button.
+- Follow `TOOL_GUIDELINES.md` (Light's Tool Library rules) and LightOS design: monochrome, stock Light components where they exist.
+- `README.md` is user-facing. Update it when behavior it describes changes.

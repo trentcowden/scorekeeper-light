@@ -1,26 +1,22 @@
 # Scorekeeper for Light Phone
 
-A dead-simple life counter for Magic: The Gathering, or a scorekeeper for any game where you count up from 0, on the Light Phone III, built with the [light-sdk](https://github.com/lightphone/light-sdk). Inspired by [Lotus](https://lifecounter.app).
+A simple life counter for Magic: The Gathering on the Light Phone III. Also works as a scorekeeper for any game that counts up from 0. Inspired by [Lotus](https://lifecounter.app).
 
 ## Features
 
-- 2 to 4 players. Each player gets a section of the screen, turned to face them with the phone flat on the table (2 players face each other; 3 and 4 sit around the sides)
-- Tap the right side of your section to add 1 life, the left side to subtract 1. Hold to change by 10, and keep holding to keep going by 10 every half second. A small "+3" / "−20" shows your recent change for a couple of seconds
-- Menu button in the center: **Players**, **Starting value** (type any number from 0 up), **Facing** (each player, or all one way for when one person keeps score), and **RESTART**
-- Changing players or starting value starts a new game. The game is saved after every tap, so it survives closing the tool
-- The screen stays on while the board is showing
-- Works offline and needs no permissions
+- 2 to 4 players, each facing their own seat with the phone flat on the table, or all facing one way when one person keeps score
+- Tap the right side to add 1, the left side to subtract 1. Hold for 10, keep holding to keep going
+- Recent changes show next to the score for a few seconds
+- Set any starting value from 0 up
+- Saves after every tap, keeps the screen on, works offline, needs no permissions
 
 ## Building
 
-Needs JDK 17 and the Android SDK (API 36). This repo is a fork of light-sdk; the tool is the `:tool` module.
+Needs JDK 17 and the Android SDK (API 36). The tool is the `:tool` module of this light-sdk fork.
 
 ```bash
-./gradlew :tool:assembleDebug -DlightSdk.toolOnly=true      # build
-./gradlew :tool:testDebugUnitTest -DlightSdk.toolOnly=true  # unit tests
-adb install -r tool/build/outputs/apk/debug/tool-debug.apk   # sideload
+./gradlew :tool:assembleDebug -DlightSdk.toolOnly=true
+adb install -r tool/build/outputs/apk/debug/tool-debug.apk
 ```
 
-For the LightOS emulator, switch `serverPackage` in `tool/lighttool.toml` and build with `-DlightSdk.allowAltServerPackage=true`.
-
-Unofficial, not affiliated with Lotus, Wizards of the Coast or The Light Phone, Inc. The Light SDK's original README is [here](https://github.com/lightphone/light-sdk#readme).
+Unofficial. Not affiliated with Lotus, Wizards of the Coast, or The Light Phone, Inc.
