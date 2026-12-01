@@ -2,12 +2,6 @@
 
 A simple life counter/scorekeeper for Magic or any game that keeps track of score or health. Inspired by [Lotus](https://lifecounter.app).
 
-<p>
-  <img src="screenshots/two.png" width="260" alt="Two players, one just took 3 damage">
-  <img src="screenshots/four.png" width="260" alt="Four-player Commander game">
-  <img src="screenshots/settings.png" width="260" alt="Settings">
-</p>
-
 ## Features
 
 - 2 to 4 players, each facing their own seat with the phone flat on the table, or all facing one way when one person keeps score
@@ -16,13 +10,29 @@ A simple life counter/scorekeeper for Magic or any game that keeps track of scor
 - Set any starting value from 0 up
 - Saves after every tap, keeps the screen on, works offline, needs no permissions
 
-## Building
+## Screenshots
 
-Needs JDK 17 and the Android SDK (API 36). The tool is the `:tool` module of this light-sdk fork.
+<img src="screenshots/1-two-players.png" width="240" alt="Two players, one just took 3 damage" /> <img src="screenshots/2-four-players.png" width="240" alt="Four-player Commander game" /> <img src="screenshots/3-settings.png" width="240" alt="Settings" />
 
-```bash
-./gradlew :tool:assembleDebug -DlightSdk.toolOnly=true
-adb install -r tool/build/outputs/apk/debug/tool-debug.apk
+## Installing
+
+Side-load only for now. Scorekeeper isn't in Light's Tool Library yet.
+
+Turn on USB debugging in Android's own settings (**Developer options → USB debugging**), not LightOS's. Then download the APK from [Releases](../../releases) and either drop it on [Light Phone Manager](https://github.com/greghare/light-phone-manager), or run:
+
+```sh
+adb install -r scorekeeper-*.apk
+```
+
+To update, install the new APK the same way. No need to uninstall first.
+
+## Development
+
+The tool lives in [`tool/`](tool). Everything else is the upstream Light SDK. Needs JDK 17 and the Android SDK (API 36).
+
+```sh
+./gradlew :tool:testDebugUnitTest -DlightSdk.toolOnly=true
+./gradlew :tool:assembleRelease -DlightSdk.toolOnly=true
 ```
 
 Unofficial. Not affiliated with Lotus, Wizards of the Coast, or The Light Phone, Inc.

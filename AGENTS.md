@@ -19,6 +19,10 @@ CI (`.github/workflows/tool.yml`) runs test + lint + assembleDebug on JDK 17. li
 
 `tool/lighttool.toml` holds the tool's id, version, permissions (none) and `serverPackage`. For the LightOS emulator, switch `serverPackage` there and build with `-DlightSdk.allowAltServerPackage=true`.
 
+## Releasing
+
+Releases are APKs on GitHub Releases for side-loading. Bump `versionCode` and `versionName` in `tool/lighttool.toml` (`adb install -r` refuses a lower `versionCode`), run `assembleRelease`, install `tool/build/outputs/apk/release/tool-release.apk` on a phone and check it (release builds are minified), then upload it as `scorekeeper-<versionName>.apk` with `gh release create v<versionName>`. Release and debug builds are both signed with the SDK's public `lightsdk-dev` key.
+
 ## Architecture
 
 All code is in `tool/src/main/kotlin/com/trentcowden/scorekeeper/`.
