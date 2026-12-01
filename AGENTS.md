@@ -35,4 +35,4 @@ All code is in `tool/src/main/kotlin/com/trentcowden/scorekeeper/`.
 - Changing players or starting value starts a new game. Facing is display-only and never resets the game.
 - The recent change ("+3") sits toward each player's own edge because the center of the board is under the menu button.
 - Follow `TOOL_GUIDELINES.md` (Light's Tool Library rules) and LightOS design: monochrome, stock Light components where they exist.
-- `README.md` is user-facing. Update it when behavior it describes changes.
+- `README.md` is user-facing. Update it when behavior it describes changes, including `screenshots/` (taken on a real LP3 with `adb exec-out screencap -p`, resized to 540 wide).

@@ -2,6 +2,12 @@
 
 A simple life counter/scorekeeper for Magic or any game that keeps track of score or health. Inspired by [Lotus](https://lifecounter.app).
 
+<p>
+  <img src="screenshots/two.png" width="260" alt="Two players, one just took 3 damage">
+  <img src="screenshots/four.png" width="260" alt="Four-player Commander game">
+  <img src="screenshots/settings.png" width="260" alt="Settings">
+</p>
+
 ## Features
 
 - 2 to 4 players, each facing their own seat with the phone flat on the table, or all facing one way when one person keeps score
