@@ -1,4 +1,4 @@
-package com.trentcowden.scorekeeper
+package com.trentcowden.chai
 
 import com.thelightphone.sdk.EntryPoint
 import com.thelightphone.sdk.LightEntryPoint

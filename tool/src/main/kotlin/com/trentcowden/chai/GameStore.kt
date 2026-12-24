@@ -1,4 +1,4 @@
-package com.trentcowden.scorekeeper
+package com.trentcowden.chai
 
 import android.util.Log
 import androidx.datastore.core.DataStore

@@ -1,8 +1,8 @@
 [tool]
-id = "com.trentcowden.scorekeeper"
-label = "Scorekeeper"
-versionCode = 3
-versionName = "1.0.1"
+id = "com.trentcowden.chai"
+label = "Chai"
+versionCode = 4
+versionName = "1.1.0"
 permissions = []
 capabilities = []
 orientation = "portrait"

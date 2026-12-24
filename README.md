@@ -1,4 +1,4 @@
-# Scorekeeper for Light Phone
+# Chai for Light Phone
 
 A simple life counter/scorekeeper for Magic or any game that keeps track of score or health. Inspired by [Lotus](https://lifecounter.app).
 
@@ -16,12 +16,12 @@ A simple life counter/scorekeeper for Magic or any game that keeps track of scor
 
 ## Installing
 
-Side-load only for now. Scorekeeper isn't in Light's Tool Library yet.
+Side-load only for now. Chai isn't in Light's Tool Library yet.
 
 Turn on USB debugging in Android's own settings (**Developer options → USB debugging**), not LightOS's. Then download the APK from [Releases](../../releases) and either drop it on [Light Phone Manager](https://github.com/greghare/light-phone-manager), or run:
 
 ```sh
-adb install -r scorekeeper-*.apk
+adb install -r chai-*.apk
 ```
 
 To update, install the new APK the same way. No need to uninstall first. Uninstalling deletes the saved game.

@@ -1,4 +1,4 @@
-package com.trentcowden.scorekeeper
+package com.trentcowden.chai
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth

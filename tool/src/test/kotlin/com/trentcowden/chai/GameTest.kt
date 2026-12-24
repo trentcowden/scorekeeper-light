@@ -1,4 +1,4 @@
-package com.trentcowden.scorekeeper
+package com.trentcowden.chai
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

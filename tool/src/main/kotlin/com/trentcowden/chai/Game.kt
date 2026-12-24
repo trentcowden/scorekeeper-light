@@ -1,4 +1,4 @@
-package com.trentcowden.scorekeeper
+package com.trentcowden.chai
 
 /** A game in progress: how many players, what everyone started at, and each player's score (life, in Magic). */
 data class Game(
