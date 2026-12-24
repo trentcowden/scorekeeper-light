@@ -68,8 +68,12 @@ class GameViewModel : LightViewModel<Unit>() {
     private val clearJobs = mutableMapOf<Int, Job>()
 
     fun adjust(player: Int, delta: Int) {
+        val before = GameStore.game.value ?: return
         GameStore.update { it.adjust(player, delta) }
-        _recent.value += player to ((_recent.value[player] ?: 0) + delta)
+        // What really changed: less than asked for, or nothing, at the highest and lowest score.
+        val change = before.adjust(player, delta).scores[player] - before.scores[player]
+        if (change == 0) return
+        _recent.value += player to ((_recent.value[player] ?: 0) + change)
         clearJobs[player]?.cancel()
         clearJobs[player] = viewModelScope.launch {
             delay(RECENT_CHANGE_MS)
@@ -203,7 +207,7 @@ private fun PlayerPanel(
         val changeRow = 3f.gridUnitsAsDp()
         val numberSize = scoreTextSize(score.toString().length, maxWidth - 8f.gridUnitsAsDp(), maxHeight - changeRow * 2)
         Text(
-            text = score.toString(),
+            text = Game.format(score),
             color = LightThemeTokens.colors.content,
             textAlign = TextAlign.Center,
             maxLines = 1,
@@ -225,7 +229,7 @@ private fun PlayerPanel(
                 contentAlignment = Alignment.Center,
             ) {
                 LightText(
-                    text = if (recentChange > 0) "+$recentChange" else "−${-recentChange}",
+                    text = if (recentChange > 0) "+$recentChange" else Game.format(recentChange),
                     variant = LightTextVariant.Heading,
                     lighten = true,
                 )

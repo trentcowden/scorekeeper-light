@@ -1,5 +1,6 @@
 package com.trentcowden.scorekeeper
 
+import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -12,6 +13,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -21,6 +23,7 @@ import kotlinx.coroutines.launch
  * Every change is saved, so a game survives the tool being closed or the phone restarting.
  */
 object GameStore {
+    private const val TAG = "GameStore"
     private val PLAYERS = intPreferencesKey("players")
     // Key names date from when this was life-only; changing them would drop saved games.
     private val STARTING_VALUE = intPreferencesKey("starting_life")
@@ -49,21 +52,22 @@ object GameStore {
         started = true
         this.dataStore = dataStore
         scope.launch {
-            val saved = runCatching { dataStore.data.first() }.getOrNull()
+            val saved = runCatching { dataStore.data.first() }
+                .onFailure { Log.w(TAG, "Couldn't read the saved game", it) }
+                .getOrNull()
             _allOneWay.value = saved?.get(ALL_ONE_WAY) ?: false
-            _game.compareAndSet(
-                null,
-                Game.restore(saved?.get(PLAYERS), saved?.get(STARTING_VALUE), saved?.get(SCORES)),
-            )
+            val loaded = Game.restore(saved?.get(PLAYERS), saved?.get(STARTING_VALUE), saved?.get(SCORES))
+            _game.compareAndSet(null, loaded)
             // Save after each change. StateFlow is conflated, so a burst of taps never queues up writes.
-            _game.filterNotNull().collect { g ->
+            // Nothing is written until something changes, so a failed read doesn't overwrite the saved game.
+            _game.filterNotNull().dropWhile { it == loaded }.collect { g ->
                 runCatching {
                     dataStore.edit {
                         it[PLAYERS] = g.players
                         it[STARTING_VALUE] = g.startingValue
                         it[SCORES] = Game.encodeScores(g.scores)
                     }
-                }
+                }.onFailure { Log.w(TAG, "Couldn't save the game", it) }
             }
         }
     }
@@ -71,7 +75,10 @@ object GameStore {
     fun setAllOneWay(value: Boolean) {
         _allOneWay.value = value
         val store = dataStore ?: return
-        scope.launch { runCatching { store.edit { it[ALL_ONE_WAY] = value } } }
+        scope.launch {
+            runCatching { store.edit { it[ALL_ONE_WAY] = value } }
+                .onFailure { Log.w(TAG, "Couldn't save the facing setting", it) }
+        }
     }
 
     fun update(change: (Game) -> Game) {

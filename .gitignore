@@ -54,3 +54,6 @@ __pycache__/
 
 ### Signing keys ###
 /signer/keys/
+
+### Reference clones and notes ###
+/ref/

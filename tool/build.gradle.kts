@@ -54,6 +54,9 @@ android {
         }
     }
 
+    // For the version shown in Settings.
+    buildFeatures { buildConfig = true }
+
     testOptions {
         // Plain JVM unit tests: android.* calls become no-ops.
         unitTests.isReturnDefaultValues = true

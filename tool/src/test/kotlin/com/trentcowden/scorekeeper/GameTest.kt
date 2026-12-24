@@ -19,6 +19,25 @@ class GameTest {
         assertEquals(Game.MIN_SCORE, Game(2, 20, listOf(Game.MIN_SCORE, 20)).adjust(0, -1).scores[0])
     }
 
+    @Test fun adjustStopsAtTheHighestScore() {
+        val nearTop = Game(2, 20, listOf(Game.MAX_SCORE - 4, 20))
+        assertEquals(Game.MAX_SCORE, nearTop.adjust(0, 10).scores[0])
+    }
+
+    @Test fun inProgressOnlyWhenAScoreHasMoved() {
+        val g = Game(players = 2, startingValue = 20)
+        assertEquals(false, g.inProgress)
+        assertEquals(true, g.adjust(1, -1).inProgress)
+        assertEquals(false, g.adjust(1, -1).adjust(1, 1).inProgress)
+        assertEquals(false, g.adjust(1, -1).restart().inProgress)
+    }
+
+    @Test fun negativesShowARealMinusButSaveAsPlainNumbers() {
+        assertEquals("−12", Game.format(-12))
+        assertEquals("40", Game.format(40))
+        assertEquals("-12,40", Game.encodeScores(listOf(-12, 40)))
+    }
+
     @Test fun lifeCanGoNegative() {
         assertEquals(-1, Game(players = 2, startingValue = 1).adjust(0, -2).scores[0])
     }

@@ -11,6 +11,9 @@ data class Game(
         require(scores.size == players) { "need one score per player" }
     }
 
+    /** Whether anyone's score has moved, so starting over would lose something. */
+    val inProgress: Boolean get() = scores.any { it != startingValue }
+
     fun adjust(player: Int, delta: Int): Game {
         if (player !in scores.indices) return this
         val next = (scores[player] + delta).coerceIn(MIN_SCORE, MAX_SCORE)
@@ -40,6 +43,9 @@ data class Game(
             val parsed = scores?.split(',')?.map { it.trim().toIntOrNull() ?: return Game(p, s) }
             return if (parsed?.size == p) Game(p, s, parsed.map { it.coerceIn(MIN_SCORE, MAX_SCORE) }) else Game(p, s)
         }
+
+        /** Shows negatives with a real minus sign, like the − on the board. */
+        fun format(number: Int): String = number.toString().replace('-', '−')
 
         fun encodeScores(scores: List<Int>): String = scores.joinToString(",")
     }

@@ -8,7 +8,7 @@ A simple life counter/scorekeeper for Magic or any game that keeps track of scor
 - Tap the right side to add 1, the left side to subtract 1. Hold for 10, keep holding to keep going
 - Recent changes show next to the score for a few seconds
 - Set any starting value from 0 up
-- Saves after every tap, keeps the screen on, works offline, needs no permissions
+- Saves after every tap, keeps the screen on, works offline, never asks for permissions
 
 ## Screenshots
 
@@ -24,7 +24,11 @@ Turn on USB debugging in Android's own settings (**Developer options → USB deb
 adb install -r scorekeeper-*.apk
 ```
 
-To update, install the new APK the same way. No need to uninstall first.
+To update, install the new APK the same way. No need to uninstall first. Uninstalling deletes the saved game.
+
+## Privacy
+
+Everything stays on the phone. No analytics or ads.
 
 ## Development
 

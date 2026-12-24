@@ -20,7 +20,7 @@ import com.thelightphone.sdk.ui.lightClickable
 private const val EACH_PLAYER = "Each player"
 private const val ALL_ONE_WAY = "All one way"
 
-/** Settings, plus RESTART. Changing players or starting value starts a new game. */
+/** Settings, plus RESTART. Changing players or starting value starts a new game, after asking if one is under way. */
 class SettingsScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Unit>(sealedActivity) {
 
     @Composable
@@ -34,7 +34,7 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Un
                 Setting("Players", game.players.toString()) {
                     val choices = Game.PLAYER_COUNTS.map { Choice("$it players", it) }
                     navigateTo(screenFactory = { ChoiceScreen(it, "Players", choices, game.players) }) { players ->
-                        GameStore.update { g -> if (g.players == players) g else g.withSettings(players, g.startingValue) }
+                        if (players != game.players) startOver { it.withSettings(players, it.startingValue) }
                     }
                 }
                 Setting("Starting value", game.startingValue.toString()) { chooseStartingValue(game) }
@@ -45,13 +45,17 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Un
                         GameStore.setAllOneWay(it)
                     }
                 }
+                LightText(
+                    text = "Version ${BuildConfig.VERSION_NAME}",
+                    variant = LightTextVariant.Fine,
+                    modifier = Modifier.padding(vertical = 1f.gridUnitsAsDp()),
+                )
             }
             LightBottomBar(
                 items = listOf(
                     null,
                     LightBarButton.Text(text = "RESTART", onClick = {
-                        GameStore.update { it.restart() }
-                        goBack()
+                        startOver("Restart? The current scores will be lost.", then = { goBack() }) { it.restart() }
                     }),
                     null,
                 ),
@@ -62,11 +66,23 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Un
     private fun chooseStartingValue(game: Game) {
         navigateTo(screenFactory = {
             NumberEditorScreen(it, "Starting value", game.startingValue, Game.STARTING_VALUE_RANGE)
-        }, resultCallback = ::setStartingValue)
+        }) { value ->
+            if (value != game.startingValue) startOver { it.withSettings(it.players, value) }
+        }
     }
 
-    private fun setStartingValue(value: Int) {
-        GameStore.update { g -> if (g.startingValue == value) g else g.withSettings(g.players, value) }
+    /** Replaces the game with a new one, asking first if there are scores to lose. */
+    private fun startOver(
+        question: String = "This starts a new game. The current scores will be lost.",
+        then: () -> Unit = {},
+        newGame: (Game) -> Game,
+    ) {
+        fun start() {
+            GameStore.update(newGame)
+            then()
+        }
+        if (GameStore.game.value?.inProgress != true) return start()
+        navigateTo(screenFactory = { ConfirmScreen(it, question) }) { confirmed -> if (confirmed) start() }
     }
 
     /** Weather-style setting row: small label over the current value; tap to change it. */
