@@ -1,6 +1,8 @@
 # Chai for Light Phone
 
-A simple life counter/scorekeeper for Magic or any game that keeps track of score or health. Inspired by [Lotus](https://lifecounter.app).
+Chai is a simple life counter and scorekeeper for the Light Phone III. Set the phone on the table between 2-4 players and track health for Magic or Star Realms, or keep score in cribbage or rummy.
+
+Inspired by [Lotus](https://lifecounter.app).
 
 ## Features
 
